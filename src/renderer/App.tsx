@@ -13,9 +13,12 @@ declare global {
       goForward: () => void;
       reloadPage: () => void;
       setOverlayOpen: (open: boolean) => void;
+      getFavorites: (profileId: string) => Promise<string[]>;
+      setFavorites: ({ profileId, favorites }: { profileId: string; favorites: string[] }) => void;
       onProfilesUpdated: (cb: (profiles: Profile[]) => void) => void;
       onProfileSwitched: (cb: (id: string) => void) => void;
       onUrlChanged: (cb: (url: string) => void) => void;
+      onFavoritesUpdated: (cb: (profileId: string, favorites: string[]) => void) => void;
       onShortcutSwitch: (cb: (index: number) => void) => void;
     };
   }
@@ -124,11 +127,15 @@ export const App = () => {
   const [showAddModal, setShowAddModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState<string | null>(null);
   const [newProfileName, setNewProfileName] = useState('');
+  const [favorites, setFavorites] = useState<string[]>([]);
 
   useEffect(() => {
     window.electron.getProfiles().then(list => {
       setProfiles(list);
-      if (list.length > 0) setActiveId(list[0].id);
+      if (list.length > 0) {
+        setActiveId(list[0].id);
+        window.electron.getFavorites(list[0].id).then(favs => setFavorites(favs || []));
+      }
     });
 
     window.electron.onProfilesUpdated(list => {
@@ -137,11 +144,18 @@ export const App = () => {
 
     window.electron.onProfileSwitched(id => {
       setActiveId(id);
+      window.electron.getFavorites(id).then(favs => setFavorites(favs || []));
     });
 
     window.electron.onUrlChanged(url => {
       setCurrentUrl(url);
       setAddressInput(url);
+    });
+
+    window.electron.onFavoritesUpdated((profileId, favs) => {
+      if (profileId === activeId) {
+        setFavorites(favs);
+      }
     });
 
     window.electron.onShortcutSwitch(index => {
@@ -172,6 +186,21 @@ export const App = () => {
   const handleAddConfirm = () => {
     if (newProfileName.trim()) {
       window.electron.addProfile(newProfileName.trim());
+    }
+  };
+
+  const isFavorite = (profileId: string) => favorites.includes(`profile:${profileId}`);
+
+  const toggleFavorite = (profileId: string) => {
+    const fav = `profile:${profileId}`;
+    if (isFavorite(profileId)) {
+      const updated = favorites.filter(f => f !== fav);
+      setFavorites(updated);
+      window.electron.setFavorites({ profileId: activeId || '', favorites: updated });
+    } else {
+      const updated = [...favorites, fav];
+      setFavorites(updated);
+      window.electron.setFavorites({ profileId: activeId || '', favorites: updated });
     }
   };
 
@@ -485,6 +514,28 @@ export const App = () => {
                       Ctrl+{index + 1}
                     </div>
                   </div>
+                  {profiles.length > 1 && (
+                    <button
+                      onClick={(e) => toggleFavorite(p.id)}
+                      title={isFavorite(p.id) ? 'Remove from favorites' : 'Add to favorites'}
+                      style={{
+                        width: '24px',
+                        height: '24px',
+                        borderRadius: '50%',
+                        backgroundColor: isFavorite(p.id) ? '#ff9800' : '#e1e4e8',
+                        color: '#3c4043',
+                        fontSize: '1rem',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        transition: 'background 0.2s'
+                      }}
+                      onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#ff9800'}
+                      onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#e1e4e8'}
+                    >
+                      {isFavorite(p.id) ? '★' : '☆'}
+                    </button>
+                  )}
 
                   {profiles.length > 1 && (
                     <button

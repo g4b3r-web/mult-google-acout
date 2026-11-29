@@ -10,6 +10,8 @@ contextBridge.exposeInMainWorld('electron', {
   goForward: () => ipcRenderer.send('go-forward'),
   reloadPage: () => ipcRenderer.send('reload-page'),
   setOverlayOpen: (open: boolean) => ipcRenderer.send('set-overlay-open', open),
+  getFavorites: (profileId: string) => ipcRenderer.invoke('get-favorites', profileId),
+  setFavorites: ({ profileId, favorites }: { profileId: string; favorites: string[] }) => ipcRenderer.send('set-favorites', { profileId, favorites }),
   onProfilesUpdated: (callback: (profiles: any[]) => void) => {
     ipcRenderer.on('profiles-updated', (_, profiles) => callback(profiles));
   },
@@ -21,5 +23,8 @@ contextBridge.exposeInMainWorld('electron', {
   },
   onShortcutSwitch: (callback: (index: number) => void) => {
     ipcRenderer.on('shortcut-switch', (_, index) => callback(index));
+  },
+  onFavoritesUpdated: (callback: (profileId: string, favorites: string[]) => void) => {
+    ipcRenderer.on('favorites-updated', (_, profileId, favorites) => callback(profileId, favorites));
   }
 });

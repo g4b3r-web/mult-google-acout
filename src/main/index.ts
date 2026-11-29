@@ -53,7 +53,6 @@ function getOrCreateView(profile: Profile): BrowserView {
     }
   });
 
-  // Enable auto-resize to handle window resizing
   view.setAutoResize({
     width: true,
     height: true,
@@ -172,42 +171,37 @@ ipcMain.on('set-overlay-open', (_, open: boolean) => {
   }
 });
 
-ipcMain.on('set-overlay-open', (_, open: boolean) => {
-  if (!mainWindow) return;
-  if (open) {
-    mainWindow.setBrowserView(null);
-  } else if (currentActiveId) {
-    const view = views.get(currentActiveId);
-    if (view) {
-      mainWindow.setBrowserView(view);
-      updateViewBounds();
-    }
+ipcMain.on('get-favorites', (_, profileId: string) => {
+  const profile = profileManager.getProfile(profileId);
+  return profile ? profile.favorites : [];
+});
+
+ipcMain.on('set-favorites', (_, { profileId, favorites }: { profileId: string; favorites: string[] }) => {
+  const profile = profileManager.getProfile(profileId);
+  if (profile) {
+    profile.favorites = favorites;
+    const profiles = profileManager.getAll();
+    const idx = profiles.findIndex(p => p.id === profileId);
+    profiles[idx] = profile;
+    profileManager.save(profiles);
+    mainWindow?.webContents.send('favorites-updated', profileId, favorites);
   }
 });
 
-ipcMain.on('set-overlay-open', (_, open: boolean) => {
-  if (!mainWindow) return;
-  if (open) {
-    mainWindow.setBrowserView(null);
-  } else if (currentActiveId) {
-    const view = views.get(currentActiveId);
-    if (view) {
-      mainWindow.setBrowserView(view);
-      updateViewBounds();
-    }
-  }
+ipcMain.handle('get-favorites', (_, profileId: string) => {
+  const profile = profileManager.getProfile(profileId);
+  return profile ? profile.favorites : [];
 });
 
-ipcMain.on('set-overlay-open', (_, open: boolean) => {
-  if (!mainWindow) return;
-  if (open) {
-    mainWindow.setBrowserView(null);
-  } else if (currentActiveId) {
-    const view = views.get(currentActiveId);
-    if (view) {
-      mainWindow.setBrowserView(view);
-      updateViewBounds();
-    }
+ipcMain.on('set-favorites', (_, { profileId, favorites }: { profileId: string; favorites: string[] }) => {
+  const profile = profileManager.getProfile(profileId);
+  if (profile) {
+    profile.favorites = favorites;
+    const profiles = profileManager.getAll();
+    const idx = profiles.findIndex(p => p.id === profileId);
+    profiles[idx] = profile;
+    profileManager.save(profiles);
+    mainWindow?.webContents.send('favorites-updated', profileId, favorites);
   }
 });
 
