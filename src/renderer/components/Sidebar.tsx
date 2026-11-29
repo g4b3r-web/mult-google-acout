@@ -14,6 +14,7 @@ interface SidebarProps {
   onRemoveFavorite: (url: string) => void;
   showAddModal: boolean;
   onAddModalClose: () => void;
+  onAddModalOpen: () => void;
   showDeleteModal: string | null;
   onDeleteModalClose: () => void;
   onAddConfirm: () => void;
@@ -39,6 +40,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onRemoveFavorite,
   showAddModal,
   onAddModalClose,
+  onAddModalOpen,
   showDeleteModal,
   onDeleteModalClose,
   onAddConfirm,
@@ -284,7 +286,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <button
           onClick={() => {
             setNewProfileName('');
-            onAddModalClose();
+            onAddModalOpen();
           }}
           style={{
             width: '100%',

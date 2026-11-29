@@ -137,6 +137,17 @@ export const App = () => {
 
   const handleDeleteOpen = useCallback((id: string) => {
     setShowDeleteModal(id);
+    window.electron.setOverlayOpen(true);
+  }, []);
+
+  const handleSettingsOpen = useCallback(() => {
+    setShowSettings(true);
+    window.electron.setOverlayOpen(true);
+  }, []);
+
+  const handleSettingsClose = useCallback(() => {
+    setShowSettings(false);
+    window.electron.setOverlayOpen(false);
   }, []);
 
   const handleDeleteConfirm = useCallback(() => {
@@ -263,14 +274,15 @@ export const App = () => {
           onRemoveFavorite={removeFromFavorites}
           showAddModal={showAddModal}
           onAddModalClose={handleAddClose}
+          onAddModalOpen={handleAddOpen}
           showDeleteModal={showDeleteModal}
           onDeleteModalClose={handleDeleteClose}
           onAddConfirm={handleAddConfirm}
           onDeleteConfirm={handleDeleteConfirm}
           newProfileName={newProfileName}
           setNewProfileName={setNewProfileName}
-          onOpenSettings={() => setShowSettings(true)}
-          onCloseSettings={() => setShowSettings(false)}
+          onOpenSettings={handleSettingsOpen}
+          onCloseSettings={handleSettingsClose}
           showFavorites={settings.showFavorites}
           compactMode={settings.compactMode}
           sidebarWidth={settings.sidebarWidth}

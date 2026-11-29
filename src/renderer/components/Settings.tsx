@@ -145,15 +145,20 @@ export const Settings: React.FC<SettingsProps> = ({
     border: 'none',
   };
 
+  const actualOnClose = () => {
+    onClose();
+    window.electron.setOverlayOpen(false);
+  };
+
   return (
-    <div style={overlayStyle} onClick={onClose}>
+    <div style={overlayStyle} onClick={actualOnClose}>
       <div style={contentStyle} onClick={(e) => e.stopPropagation()}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: theme.spacing.xl }}>
           <h2 style={{ margin: 0, fontSize: theme.typography.sizes.xxl, color: theme.colors.textPrimary, fontWeight: theme.typography.weights.semibold }}>
             Settings
           </h2>
           <button
-            onClick={onClose}
+            onClick={actualOnClose}
             style={{
               background: 'none',
               border: 'none',
