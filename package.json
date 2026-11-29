@@ -1,0 +1,20 @@
+{
+  "name": "google-profile-manager",
+  "version": "1.0.0",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "esbuild src/main/index.ts src/main/preload.ts --bundle --platform=node --external:electron --outdir=dist && esbuild src/renderer/index.tsx --bundle --outdir=dist/renderer && cp src/renderer/index.html dist/renderer/index.html",
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "typescript": "^5.0.0",
+    "esbuild": "^0.21.0",
+    "@types/react": "^18.0.0",
+    "@types/react-dom": "^18.0.0"
+  },
+  "dependencies": {
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0"
+  }
+}
