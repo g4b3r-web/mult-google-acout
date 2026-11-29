@@ -13,12 +13,12 @@ declare global {
       goForward: () => void;
       reloadPage: () => void;
       setOverlayOpen: (open: boolean) => void;
-      getFavorites: (profileId: string) => Promise<string[]>;
-      setFavorites: ({ profileId, favorites }: { profileId: string; favorites: string[] }) => void;
+      getFavorites: () => Promise<string[]>;
+      setFavorites: (favorites: string[]) => void;
       onProfilesUpdated: (cb: (profiles: Profile[]) => void) => void;
       onProfileSwitched: (cb: (id: string) => void) => void;
       onUrlChanged: (cb: (url: string) => void) => void;
-      onFavoritesUpdated: (cb: (profileId: string, favorites: string[]) => void) => void;
+      onFavoritesUpdated: (cb: (favorites: string[]) => void) => void;
       onShortcutSwitch: (cb: (index: number) => void) => void;
     };
   }
@@ -134,9 +134,10 @@ export const App = () => {
       setProfiles(list);
       if (list.length > 0) {
         setActiveId(list[0].id);
-        window.electron.getFavorites(list[0].id).then(favs => setFavorites(favs || []));
       }
     });
+
+    window.electron.getFavorites().then(favs => setFavorites(favs || []));
 
     window.electron.onProfilesUpdated(list => {
       setProfiles(list);
@@ -144,7 +145,6 @@ export const App = () => {
 
     window.electron.onProfileSwitched(id => {
       setActiveId(id);
-      window.electron.getFavorites(id).then(favs => setFavorites(favs || []));
     });
 
     window.electron.onUrlChanged(url => {
@@ -152,10 +152,8 @@ export const App = () => {
       setAddressInput(url);
     });
 
-    window.electron.onFavoritesUpdated((profileId, favs) => {
-      if (profileId === activeId) {
-        setFavorites(favs);
-      }
+    window.electron.onFavoritesUpdated(favs => {
+      setFavorites(favs);
     });
 
     window.electron.onShortcutSwitch(index => {
@@ -196,18 +194,14 @@ export const App = () => {
     } else {
       const updated = [...favorites, currentUrl];
       setFavorites(updated);
-      if (activeId) {
-        window.electron.setFavorites({ profileId: activeId, favorites: updated });
-      }
+      window.electron.setFavorites(updated);
     }
   };
 
   const removeFromFavorites = (url: string) => {
     const updated = favorites.filter(f => f !== url);
     setFavorites(updated);
-    if (activeId) {
-      window.electron.setFavorites({ profileId: activeId, favorites: updated });
-    }
+    window.electron.setFavorites(updated);
   };
 
   const isFavoriteUrl = (url: string) => favorites.includes(url);

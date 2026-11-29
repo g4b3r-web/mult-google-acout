@@ -171,38 +171,13 @@ ipcMain.on('set-overlay-open', (_, open: boolean) => {
   }
 });
 
-ipcMain.on('get-favorites', (_, profileId: string) => {
-  const profile = profileManager.getProfile(profileId);
-  return profile ? profile.favorites : [];
+ipcMain.handle('get-favorites', () => {
+  return profileManager.getFavorites();
 });
 
-ipcMain.on('set-favorites', (_, { profileId, favorites }: { profileId: string; favorites: string[] }) => {
-  const profile = profileManager.getProfile(profileId);
-  if (profile) {
-    profile.favorites = favorites;
-    const profiles = profileManager.getAll();
-    const idx = profiles.findIndex(p => p.id === profileId);
-    profiles[idx] = profile;
-    profileManager.save(profiles);
-    mainWindow?.webContents.send('favorites-updated', profileId, favorites);
-  }
-});
-
-ipcMain.handle('get-favorites', (_, profileId: string) => {
-  const profile = profileManager.getProfile(profileId);
-  return profile ? profile.favorites : [];
-});
-
-ipcMain.on('set-favorites', (_, { profileId, favorites }: { profileId: string; favorites: string[] }) => {
-  const profile = profileManager.getProfile(profileId);
-  if (profile) {
-    profile.favorites = favorites;
-    const profiles = profileManager.getAll();
-    const idx = profiles.findIndex(p => p.id === profileId);
-    profiles[idx] = profile;
-    profileManager.save(profiles);
-    mainWindow?.webContents.send('favorites-updated', profileId, favorites);
-  }
+ipcMain.on('set-favorites', (_, favorites: string[]) => {
+  profileManager.saveFavorites(favorites);
+  mainWindow?.webContents.send('favorites-updated', favorites);
 });
 
 ipcMain.on('add-profile', (_, name) => {
