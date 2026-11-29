@@ -1,5 +1,5 @@
 import React from 'react';
-import { theme } from '../theme';
+import { Theme } from '../theme';
 
 interface ModalProps {
   isOpen: boolean;
@@ -9,6 +9,7 @@ interface ModalProps {
   actionLabel?: string;
   onAction?: () => void;
   actionVariant?: 'primary' | 'danger';
+  theme: Theme;
 }
 
 export const Modal: React.FC<ModalProps> = ({
@@ -19,6 +20,7 @@ export const Modal: React.FC<ModalProps> = ({
   actionLabel,
   onAction,
   actionVariant = 'primary',
+  theme,
 }) => {
   if (!isOpen) return null;
 

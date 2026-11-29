@@ -1,8 +1,9 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { Profile } from '../common/types';
 import { Sidebar } from './components/Sidebar';
 import { TopBar } from './components/TopBar';
-import { theme } from './theme';
+import { Settings } from './components/Settings';
+import { createTheme, Theme, ThemeMode } from './theme';
 
 declare global {
   interface Window {
@@ -18,14 +19,36 @@ declare global {
       setOverlayOpen: (open: boolean) => void;
       getFavorites: () => Promise<string[]>;
       setFavorites: (favorites: string[]) => void;
+      getSettings: () => Promise<any>;
+      setSettings: (settings: any) => void;
+      resetSettings: () => void;
       onProfilesUpdated: (cb: (profiles: Profile[]) => void) => void;
       onProfileSwitched: (cb: (id: string) => void) => void;
       onUrlChanged: (cb: (url: string) => void) => void;
       onFavoritesUpdated: (cb: (favorites: string[]) => void) => void;
       onShortcutSwitch: (cb: (index: number) => void) => void;
+      onSettingsUpdated: (cb: (settings: any) => void) => void;
     };
   }
 }
+
+interface AppSettings {
+  theme: ThemeMode;
+  sidebarWidth: number;
+  showQuickAccess: boolean;
+  showFavorites: boolean;
+  compactMode: boolean;
+  language: string;
+}
+
+const DEFAULT_SETTINGS: AppSettings = {
+  theme: 'light',
+  sidebarWidth: 260,
+  showQuickAccess: true,
+  showFavorites: true,
+  compactMode: false,
+  language: 'pt-BR',
+};
 
 export const App = () => {
   const [profiles, setProfiles] = useState<Profile[]>([]);
@@ -36,8 +59,12 @@ export const App = () => {
   const [canGoForward, setCanGoForward] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState<string | null>(null);
+  const [showSettings, setShowSettings] = useState(false);
   const [newProfileName, setNewProfileName] = useState('');
   const [favorites, setFavorites] = useState<string[]>([]);
+  const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
+
+  const theme = useMemo(() => createTheme(settings.theme), [settings.theme]);
 
   useEffect(() => {
     window.electron.getProfiles().then(list => {
@@ -48,6 +75,8 @@ export const App = () => {
     });
 
     window.electron.getFavorites().then(favs => setFavorites(favs || []));
+
+    window.electron.getSettings().then(s => setSettings({ ...DEFAULT_SETTINGS, ...s }));
 
     window.electron.onProfilesUpdated(list => {
       setProfiles(list);
@@ -64,6 +93,10 @@ export const App = () => {
 
     window.electron.onFavoritesUpdated(favs => {
       setFavorites(favs);
+    });
+
+    window.electron.onSettingsUpdated(s => {
+      setSettings(prev => ({ ...prev, ...s }));
     });
 
     window.electron.onShortcutSwitch(index => {
@@ -137,7 +170,7 @@ export const App = () => {
     e.currentTarget.style.boxShadow = theme.colors.shadowFocus;
     e.currentTarget.style.backgroundColor = theme.colors.bgSecondary;
     e.currentTarget.select();
-  }, []);
+  }, [theme]);
 
   const handleAddressBlur = useCallback((e: React.FocusEvent<HTMLInputElement>) => {
     if (e.target.value !== currentUrl) {
@@ -146,7 +179,7 @@ export const App = () => {
     e.currentTarget.style.borderColor = theme.colors.borderMedium;
     e.currentTarget.style.boxShadow = 'none';
     e.currentTarget.style.backgroundColor = theme.colors.bgTertiary;
-  }, [currentUrl]);
+  }, [currentUrl, theme]);
 
   const addCurrentPageToFavorites = useCallback(() => {
     if (!currentUrl) return;
@@ -171,6 +204,14 @@ export const App = () => {
     window.electron.navigateUrl(url);
   }, []);
 
+  const handleSettingsChange = useCallback((newSettings: Partial<AppSettings>) => {
+    window.electron.setSettings(newSettings);
+  }, []);
+
+  const handleResetSettings = useCallback(() => {
+    window.electron.resetSettings();
+  }, []);
+
   const isFavorite = favorites.includes(currentUrl);
 
   return (
@@ -182,6 +223,7 @@ export const App = () => {
       backgroundColor: theme.colors.bgPrimary,
       overflow: 'hidden',
       fontFamily: theme.typography.fontFamily,
+      color: theme.colors.textPrimary,
     }}>
       {/* Top Navigation Bar */}
       <TopBar
@@ -199,6 +241,8 @@ export const App = () => {
         onQuickSiteClick={handleQuickSite}
         canGoBack={canGoBack}
         canGoForward={canGoForward}
+        showQuickAccess={settings.showQuickAccess}
+        theme={theme}
       />
 
       {/* Main Content Area */}
@@ -225,6 +269,12 @@ export const App = () => {
           onDeleteConfirm={handleDeleteConfirm}
           newProfileName={newProfileName}
           setNewProfileName={setNewProfileName}
+          onOpenSettings={() => setShowSettings(true)}
+          onCloseSettings={() => setShowSettings(false)}
+          showFavorites={settings.showFavorites}
+          compactMode={settings.compactMode}
+          sidebarWidth={settings.sidebarWidth}
+          theme={theme}
         />
 
         {/* Web Content Area */}
@@ -237,6 +287,16 @@ export const App = () => {
           }}
         />
       </div>
+
+      {/* Settings Modal */}
+      <Settings
+        isOpen={showSettings}
+        onClose={() => setShowSettings(false)}
+        settings={settings}
+        onChange={handleSettingsChange}
+        onReset={handleResetSettings}
+        theme={theme}
+      />
 
       <style>{`
         @keyframes slideUp {

@@ -12,6 +12,9 @@ contextBridge.exposeInMainWorld('electron', {
   setOverlayOpen: (open: boolean) => ipcRenderer.send('set-overlay-open', open),
   getFavorites: () => ipcRenderer.invoke('get-favorites'),
   setFavorites: (favorites: string[]) => ipcRenderer.send('set-favorites', favorites),
+  getSettings: () => ipcRenderer.invoke('get-settings'),
+  setSettings: (settings: any) => ipcRenderer.send('set-settings', settings),
+  resetSettings: () => ipcRenderer.send('reset-settings'),
   onProfilesUpdated: (callback: (profiles: any[]) => void) => {
     ipcRenderer.on('profiles-updated', (_, profiles) => callback(profiles));
   },
@@ -26,5 +29,8 @@ contextBridge.exposeInMainWorld('electron', {
   },
   onFavoritesUpdated: (callback: (favorites: string[]) => void) => {
     ipcRenderer.on('favorites-updated', (_, favorites) => callback(favorites));
+  },
+  onSettingsUpdated: (callback: (settings: any) => void) => {
+    ipcRenderer.on('settings-updated', (_, settings) => callback(settings));
   }
 });

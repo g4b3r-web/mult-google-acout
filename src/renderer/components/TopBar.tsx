@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { theme } from '../theme';
+import { Theme } from '../theme';
 
 interface QuickSite {
   name: string;
@@ -31,6 +31,8 @@ interface TopBarProps {
   onQuickSiteClick: (url: string) => void;
   canGoBack: boolean;
   canGoForward: boolean;
+  showQuickAccess: boolean;
+  theme: Theme;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -48,6 +50,8 @@ export const TopBar: React.FC<TopBarProps> = ({
   onQuickSiteClick,
   canGoBack,
   canGoForward,
+  showQuickAccess,
+  theme,
 }) => {
   const [showQuickSites, setShowQuickSites] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -145,73 +149,75 @@ export const TopBar: React.FC<TopBarProps> = ({
       </form>
 
       {/* Quick Sites Dropdown */}
-      <div style={{ position: 'relative' }} ref={dropdownRef}>
-        <button
-          onClick={() => setShowQuickSites(!showQuickSites)}
-          style={{
-            padding: `${theme.spacing.xs} ${theme.spacing.lg}`,
-            border: `1px solid ${theme.colors.borderMedium}`,
-            borderRadius: theme.borderRadius.pill,
-            backgroundColor: theme.colors.bgTertiary,
-            color: theme.colors.textSecondary,
-            fontSize: theme.typography.sizes.sm,
-            fontWeight: theme.typography.weights.medium,
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: theme.spacing.xs,
-          }}
-        >
-          🔗 Quick Access
-        </button>
-        {showQuickSites && (
-          <div
+      {showQuickAccess && (
+        <div style={{ position: 'relative' }} ref={dropdownRef}>
+          <button
+            onClick={() => setShowQuickSites(!showQuickSites)}
             style={{
-              position: 'absolute',
-              bottom: `calc(100% + ${theme.spacing.xs})`,
-              right: 0,
-              background: theme.colors.bgSecondary,
-              border: `1px solid ${theme.colors.borderLight}`,
-              borderRadius: theme.borderRadius.xl,
-              boxShadow: theme.colors.shadowLg,
-              padding: theme.spacing.xs,
-              minWidth: '200px',
-              zIndex: theme.zIndex.dropdown,
-              animation: 'slideUp 0.15s ease',
+              padding: `${theme.spacing.xs} ${theme.spacing.lg}`,
+              border: `1px solid ${theme.colors.borderMedium}`,
+              borderRadius: theme.borderRadius.pill,
+              backgroundColor: theme.colors.bgTertiary,
+              color: theme.colors.textSecondary,
+              fontSize: theme.typography.sizes.sm,
+              fontWeight: theme.typography.weights.medium,
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: theme.spacing.xs,
             }}
           >
-            {QUICK_SITES.map(site => (
-              <button
-                key={site.url}
-                onClick={() => {
-                  onQuickSiteClick(site.url);
-                  setShowQuickSites(false);
-                }}
-                style={{
-                  width: '100%',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: theme.spacing.md,
-                  padding: `${theme.spacing.xs} ${theme.spacing.md}`,
-                  border: 'none',
-                  background: 'none',
-                  cursor: 'pointer',
-                  borderRadius: theme.borderRadius.md,
-                  fontSize: theme.typography.sizes.base,
-                  color: theme.colors.textSecondary,
-                  textAlign: 'left',
-                  transition: `background ${theme.transitions.fast}`,
-                }}
-                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = theme.colors.bgHover)}
-                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
-              >
-                <span style={{ fontSize: theme.typography.sizes.lg }}>{site.icon}</span>
-                {site.name}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
+            🔗 Quick Access
+          </button>
+          {showQuickSites && (
+            <div
+              style={{
+                position: 'absolute',
+                bottom: `calc(100% + ${theme.spacing.xs})`,
+                right: 0,
+                background: theme.colors.bgSecondary,
+                border: `1px solid ${theme.colors.borderLight}`,
+                borderRadius: theme.borderRadius.xl,
+                boxShadow: theme.colors.shadowLg,
+                padding: theme.spacing.xs,
+                minWidth: '200px',
+                zIndex: theme.zIndex.dropdown,
+                animation: 'slideUp 0.15s ease',
+              }}
+            >
+              {QUICK_SITES.map(site => (
+                <button
+                  key={site.url}
+                  onClick={() => {
+                    onQuickSiteClick(site.url);
+                    setShowQuickSites(false);
+                  }}
+                  style={{
+                    width: '100%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: theme.spacing.md,
+                    padding: `${theme.spacing.xs} ${theme.spacing.md}`,
+                    border: 'none',
+                    background: 'none',
+                    cursor: 'pointer',
+                    borderRadius: theme.borderRadius.md,
+                    fontSize: theme.typography.sizes.base,
+                    color: theme.colors.textSecondary,
+                    textAlign: 'left',
+                    transition: `background ${theme.transitions.fast}`,
+                  }}
+                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = theme.colors.bgHover)}
+                  onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+                >
+                  <span style={{ fontSize: theme.typography.sizes.lg }}>{site.icon}</span>
+                  {site.name}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       <style>{`
         @keyframes slideUp {

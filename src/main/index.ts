@@ -1,15 +1,21 @@
 import { app, BrowserWindow, BrowserView, ipcMain, session, globalShortcut } from 'electron';
 import * as path from 'path';
 import { ProfileManager } from './profiles';
+import { SettingsManager, AppSettings } from './settings';
 import { Profile } from '../common/types';
 
 let mainWindow: BrowserWindow | null = null;
 const views = new Map<string, BrowserView>();
 const profileManager = new ProfileManager();
+const settingsManager = new SettingsManager();
 let currentActiveId: string | null = null;
+let currentSettings: AppSettings = settingsManager.getSettings();
 
-const SIDEBAR_WIDTH = 260;
 const TOP_BAR_HEIGHT = 50;
+
+function getSidebarWidth(): number {
+  return currentSettings.sidebarWidth;
+}
 
 function createMainWindow() {
   mainWindow = new BrowserWindow({
@@ -83,11 +89,12 @@ function updateViewBounds() {
   const view = views.get(currentActiveId);
   if (!view) return;
 
+  const sidebarWidth = getSidebarWidth();
   const bounds = mainWindow.getContentBounds();
   view.setBounds({
-    x: SIDEBAR_WIDTH,
+    x: sidebarWidth,
     y: TOP_BAR_HEIGHT,
-    width: bounds.width - SIDEBAR_WIDTH,
+    width: bounds.width - sidebarWidth,
     height: bounds.height - TOP_BAR_HEIGHT
   });
 }
@@ -197,6 +204,21 @@ ipcMain.on('remove-profile', (_, id) => {
   if (currentActiveId === id && profiles.length > 0) {
     switchProfile(profiles[0].id);
   }
+});
+
+// Settings IPC handlers
+ipcMain.handle('get-settings', () => {
+  return settingsManager.getSettings();
+});
+
+ipcMain.on('set-settings', (_, settings: Partial<AppSettings>) => {
+  currentSettings = settingsManager.saveSettings(settings);
+  mainWindow?.webContents.send('settings-updated', currentSettings);
+});
+
+ipcMain.on('reset-settings', () => {
+  currentSettings = settingsManager.resetSettings();
+  mainWindow?.webContents.send('settings-updated', currentSettings);
 });
 
 app.whenReady().then(createMainWindow);
