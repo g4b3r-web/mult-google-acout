@@ -189,20 +189,28 @@ export const App = () => {
     }
   };
 
-  const isFavorite = (profileId: string) => favorites.includes(`profile:${profileId}`);
-
-  const toggleFavorite = (profileId: string) => {
-    const fav = `profile:${profileId}`;
-    if (isFavorite(profileId)) {
-      const updated = favorites.filter(f => f !== fav);
-      setFavorites(updated);
-      window.electron.setFavorites({ profileId: activeId || '', favorites: updated });
+  const addCurrentPageToFavorites = () => {
+    if (!currentUrl) return;
+    if (isFavoriteUrl(currentUrl)) {
+      removeFromFavorites(currentUrl);
     } else {
-      const updated = [...favorites, fav];
+      const updated = [...favorites, currentUrl];
       setFavorites(updated);
-      window.electron.setFavorites({ profileId: activeId || '', favorites: updated });
+      if (activeId) {
+        window.electron.setFavorites({ profileId: activeId, favorites: updated });
+      }
     }
   };
+
+  const removeFromFavorites = (url: string) => {
+    const updated = favorites.filter(f => f !== url);
+    setFavorites(updated);
+    if (activeId) {
+      window.electron.setFavorites({ profileId: activeId, favorites: updated });
+    }
+  };
+
+  const isFavoriteUrl = (url: string) => favorites.includes(url);
 
   const handleDeleteOpen = (id: string) => {
     setShowDeleteModal(id);
@@ -299,22 +307,22 @@ export const App = () => {
           →
         </button>
         <button
-          onClick={() => window.electron.reloadPage()}
-          title="Reload (Ctrl+R)"
+          onClick={() => addCurrentPageToFavorites()}
+          title={isFavoriteUrl(currentUrl) ? 'Remove from favorites' : 'Add to favorites'}
           style={{
             padding: '6px 10px',
             border: 'none',
             background: 'none',
             cursor: 'pointer',
             borderRadius: '6px',
-            color: '#3c4043',
+            color: isFavoriteUrl(currentUrl) ? '#ff9800' : '#3c4043',
             fontSize: '1rem',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center'
           }}
         >
-          ⟳
+          {isFavoriteUrl(currentUrl) ? '★' : '☆'}
         </button>
 
         {/* Address Bar */}
@@ -514,28 +522,6 @@ export const App = () => {
                       Ctrl+{index + 1}
                     </div>
                   </div>
-                  {profiles.length > 1 && (
-                    <button
-                      onClick={(e) => toggleFavorite(p.id)}
-                      title={isFavorite(p.id) ? 'Remove from favorites' : 'Add to favorites'}
-                      style={{
-                        width: '24px',
-                        height: '24px',
-                        borderRadius: '50%',
-                        backgroundColor: isFavorite(p.id) ? '#ff9800' : '#e1e4e8',
-                        color: '#3c4043',
-                        fontSize: '1rem',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        transition: 'background 0.2s'
-                      }}
-                      onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#ff9800'}
-                      onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#e1e4e8'}
-                    >
-                      {isFavorite(p.id) ? '★' : '☆'}
-                    </button>
-                  )}
 
                   {profiles.length > 1 && (
                     <button
@@ -560,6 +546,111 @@ export const App = () => {
                 </div>
               );
             })}
+          </div>
+
+          {/* Favorites Section */}
+          <div style={{
+            flex: 1,
+            marginTop: '16px',
+            padding: '12px',
+            borderTop: '1px solid #f0f2f5'
+          }}>
+            {favorites.length > 0 ? (
+              <>
+                <div style={{ fontSize: '0.9rem', color: '#3c4043', fontWeight: 500, marginBottom: '8px' }}>
+                  Favoritos
+                </div>
+                {favorites.map((url, index) => (
+                  <div
+                    key={url}
+                    style={{
+                      width: '100%',
+                      display: 'flex',
+                      alignItems: 'center',
+                      padding: '4px 0',
+                      position: 'relative'
+                    }}
+                  >
+                    <button
+                      onClick={() => window.electron.navigateUrl(url)}
+                      title={url}
+                      style={{
+                        flex: 1,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                        padding: '8px 12px',
+                        border: 'none',
+                        background: 'none',
+                        cursor: 'pointer',
+                        borderRadius: '6px',
+                        fontSize: '0.85rem',
+                        color: '#3c4043',
+                        textAlign: 'left',
+                        transition: 'background 0.15s',
+                        overflow: 'hidden',
+                        whiteSpace: 'nowrap',
+                        textOverflow: 'ellipsis'
+                      }}
+                      onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f1f3f4'}
+                      onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                    >
+                      <span style={{ fontSize: '1rem', width: '20px', textAlign: 'center' }}>🔖</span>
+                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {url.replace(/^https?:\/\/(www\.)?/, '').substring(0, 30)}
+                      </span>
+                    </button>
+                    <button
+                      onClick={() => removeFromFavorites(url)}
+                      style={{
+                        padding: '4px 8px',
+                        border: 'none',
+                        background: 'none',
+                        cursor: 'pointer',
+                        color: '#5f6368',
+                        opacity: 0.5
+                      }}
+                      onMouseEnter={(e) => e.currentTarget.style.opacity = 1}
+                      onMouseLeave={(e) => e.currentTarget.style.opacity = 0.5}
+                    >
+                      ✕
+                    </button>
+                  </div>
+                ))}
+              </>
+            ) : (
+              <div style={{ fontSize: '0.85rem', color: '#5f6368', textAlign: 'center', padding: '12px', opacity: 0.7 }}>
+                Nenhum favorito salvo
+              </div>
+            )}
+          </div>
+
+          {/* Footer / Add Button */}
+          <div style={{
+            padding: '16px',
+            borderTop: '1px solid #f0f2f5',
+            backgroundColor: '#fafbfc'
+          }}>
+            <button
+              onClick={handleAddOpen}
+              style={{
+                width: '100%',
+                padding: '10px',
+                backgroundColor: '#1a73e8',
+                color: '#ffffff',
+                border: 'none',
+                borderRadius: '6px',
+                fontSize: '0.9rem',
+                fontWeight: 500,
+                cursor: 'pointer',
+                boxShadow: '0 1px 2px rgba(0,0,0,0.1)',
+                transition: 'background 0.2s'
+              }}
+              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#1557b0')}
+              onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#1a73e8')}
+            >
+              + Add Account
+            </button>
           </div>
 
           {/* Footer / Add Button */}
