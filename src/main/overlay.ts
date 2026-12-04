@@ -9,15 +9,15 @@ export interface OverlayState {
 }
 
 export function setupOverlayHandler(state: OverlayState): void {
-  const { mainWindow, views, currentActiveId, TOP_BAR_HEIGHT, getSidebarWidth } = state;
+  const { views, currentActiveId, TOP_BAR_HEIGHT, getSidebarWidth } = state;
 
   function updateViewBounds(): void {
-    if (!mainWindow || !state.currentActiveId) return;
+    if (!state.mainWindow || !state.currentActiveId) return;
     const view = views.get(state.currentActiveId);
     if (!view) return;
 
     const sidebarWidth = getSidebarWidth();
-    const bounds = mainWindow.getContentBounds();
+    const bounds = state.mainWindow.getContentBounds();
     view.setBounds({
       x: sidebarWidth,
       y: TOP_BAR_HEIGHT,
@@ -28,13 +28,13 @@ export function setupOverlayHandler(state: OverlayState): void {
 
   // Overlay handler - hides BrowserView when modals open
   require('electron').ipcMain.on('set-overlay-open', (_, open: boolean) => {
-    if (!mainWindow) return;
+    if (!state.mainWindow) return;
     if (open) {
-      mainWindow.setBrowserView(null);
+      state.mainWindow.setBrowserView(null);
     } else if (state.currentActiveId) {
       const view = views.get(state.currentActiveId);
       if (view) {
-        mainWindow.setBrowserView(view);
+        state.mainWindow.setBrowserView(view);
         updateViewBounds();
       }
     }

@@ -14,7 +14,7 @@ export interface MainProcessState {
 }
 
 export function setupIpcHandlers(state: MainProcessState): void {
-  const { mainWindow, views, profileManager, settingsManager, currentActiveId, currentSettings, TOP_BAR_HEIGHT } = state;
+  const { views, profileManager, settingsManager, currentActiveId, currentSettings, TOP_BAR_HEIGHT } = state;
 
   function getSidebarWidth(): number {
     return state.currentSettings.sidebarWidth;

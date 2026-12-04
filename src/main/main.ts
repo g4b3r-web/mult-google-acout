@@ -1,5 +1,6 @@
-import { app, BrowserWindow, globalShortcut } from 'electron';
+import { app, BrowserView, BrowserWindow, globalShortcut, session } from 'electron';
 import * as path from 'path';
+import { Profile } from '../common/types';
 import { ProfileManager } from './profiles';
 import { SettingsManager, AppSettings } from './settings';
 import { setupIpcHandlers, MainProcessState } from './ipc-handlers';
@@ -66,10 +67,9 @@ function updateViewBounds(): void {
   });
 }
 
-function getOrCreateView(profile: any): any {
+function getOrCreateView(profile: Profile): BrowserView {
   if (views.has(profile.id)) return views.get(profile.id)!;
 
-  const { session } = require('electron');
   const ses = session.fromPartition(profile.partition);
   const view = new BrowserView({
     webPreferences: {
@@ -123,7 +123,7 @@ function switchProfile(profileId: string): void {
 
 // Build the state object for IPC handlers
 const ipcState: MainProcessState = {
-  mainWindow,
+  get mainWindow() { return mainWindow; },
   views,
   profileManager,
   settingsManager,
@@ -139,7 +139,7 @@ setupIpcHandlers(ipcState);
 
 // Setup overlay handler
 const overlayState = {
-  mainWindow,
+  get mainWindow() { return mainWindow; },
   views,
   get currentActiveId() { return currentActiveId; },
   set currentActiveId(v) { currentActiveId = v; },
