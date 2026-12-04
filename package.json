@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "main": "dist/index.js",
   "scripts": {
-    "build": "esbuild src/main/index.ts src/main/preload.ts --bundle --platform=node --external:electron --outdir=dist && esbuild src/renderer/index.tsx --bundle --outdir=dist/renderer && cp src/renderer/index.html dist/renderer/index.html",
+    "build": "esbuild src/main/main.ts src/main/preload.ts --bundle --platform=node --external:electron --outdir=dist && esbuild src/renderer/index.tsx --bundle --outdir=dist/renderer && cp src/renderer/index.html dist/renderer/index.html",
     "start": "electron ."
   },
   "devDependencies": {

@@ -124,7 +124,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         <input
           type="text"
           value={addressInput}
-          onChange={onAddressChange}
+          onChange={(e) => onAddressChange(e.target.value)}
           onFocus={onAddressFocus}
           onBlur={onAddressBlur}
           onKeyDown={(e) => {
